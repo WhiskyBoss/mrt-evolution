@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台北捷運路網演進（1996–2025）</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17202a;--muted:#5b6b7a;--line:#dde4ea;--accent:#0070bd;--accent2:#e3002c}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header{background:linear-gradient(135deg,#003a5d,#0070bd 60%,#00a19a);color:#fff;padding:26px 16px 20px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px}
+h1{margin:0 0 6px;font-size:clamp(24px,5vw,38px);letter-spacing:.02em}
+.sub{opacity:.92;font-size:15px;max-width:760px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:2px 10px;font-size:12.5px;margin-top:10px}
+main{padding:16px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,40,60,.05)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.yearBig{font-size:44px;font-weight:800;color:var(--accent);min-width:118px;line-height:1}
+.yearBig small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:4px}
+input[type=range]{flex:1 1 220px;accent-color:var(--accent);height:32px}
+button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 16px;font-size:15px;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:#eef5fa;border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:28px;color:#003a5d}
+.stat span{font-size:13px;color:var(--muted)}
+.delta{font-size:12.5px;color:#0a7a42;font-weight:700;min-height:1em}
+.mapBox{overflow-x:auto}
+svg.map{width:100%;height:auto;min-width:340px;display:block;background:linear-gradient(180deg,#eaf3f8,#f7fbfd);border-radius:12px}
+.station{cursor:pointer}
+.station circle{fill:#fff;stroke:#33475b;stroke-width:1.6}
+.station.transfer circle{fill:#ffd94d;stroke-width:2.2}
+.station text{font-size:11px;fill:#24313d;paint-order:stroke;stroke:#f7fbfd;stroke-width:3px}
+.station.new circle{fill:#ffdf6b;stroke:var(--accent2);stroke-width:2.6}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;font-size:14px;cursor:pointer;user-select:none;background:#fff}
+.chip input{accent-color:var(--accent)}
+.sw{width:22px;height:6px;border-radius:3px;display:inline-block}
+.chip.off{opacity:.42}
+.grid2{display:grid;gap:14px}
+@media(min-width:860px){.grid2{grid-template-columns:1.15fr .85fr}}
+h2{margin:0 0 10px;font-size:19px}
+.eventList{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto}
+.eventList li{padding:8px 10px;border-radius:9px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.eventList li:hover{background:#eef5fa}
+.eventList li.cur{background:#fff3cd;outline:1px solid #f0d47a}
+.eventList .y{font-weight:800;color:var(--accent);min-width:46px}
+.eventList .d{font-size:14px}
+.eventList .d small{display:block;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+#stationInfo{min-height:74px}
+#stationInfo .nm{font-size:20px;font-weight:800}
+.pill{display:inline-block;border-radius:999px;color:#fff;padding:1px 10px;font-size:12.5px;margin:2px 4px 2px 0;font-weight:700}
+.note{color:var(--muted);font-size:13.5px}
+footer{color:var(--muted);font-size:13px;padding:18px 14px 34px;max-width:1080px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🚇 台北捷運路網演進</h1>
+<div class="sub">從 1996 年第一條木柵線通車，到環狀線、機場捷運與輕軌——拖動年份滑桿或按下播放，看著大台北的捷運路網一站一站長大。</div>
+<span class="badge">示意圖・非官方比例尺・站數與里程為約略值</span>
+</div></header>
+<main class="wrap">
+<section class="card" aria-label="年份控制">
+<div class="controls">
+<div class="yearBig"><span id="yearLabel">2025</span><small id="yearNote">現況（約略）</small></div>
+<input type="range" id="yearRange" min="1995" max="2025" step="1" value="2025" aria-label="年份">
+<button id="btnPlay" class="primary">▶ 播放演進</button>
+<button id="btnReset">回到現況</button>
+</div>
+<div class="ticks"><span>1995（通車前）</span><span>2000</span><span>2005</span><span>2010</span><span>2015</span><span>2020</span><span>2025</span></div>
+<div class="stats">
+<div class="stat"><b id="stStations">–</b><span>營運車站（站）</span><div class="delta" id="dStations"></div></div>
+<div class="stat"><b id="stKm">–</b><span>路網里程（公里，約）</span><div class="delta" id="dKm"></div></div>
+<div class="stat"><b id="stLines">–</b><span>營運路線（條）</span><div class="delta" id="dLines"></div></div>
+<div class="stat"><b id="stTransfer">–</b><span>轉乘站（站）</span><div class="delta" id="dTransfer"></div></div>
+</div>
+<p class="note" id="yearEvents"></p>
+</section>
+
+<section class="card" aria-label="路網示意圖">
+<h2>路網示意圖 <span class="note">（點按車站看資訊；黃色圈＝轉乘站，紅框＝該年新通車）</span></h2>
+<div class="mapBox"><svg class="map" id="map" viewBox="0 0 860 680" role="img" aria-label="台北捷運路網示意圖"></svg></div>
+<div class="legend" id="legend"></div>
+<p class="note">路線走向與站距為教學示意、經大幅簡化，未依真實比例繪製；部分支線與輕軌僅標示主要車站。機場捷運由桃園捷運公司營運、輕軌由新北捷運公司營運，於此一併示意呈現。</p>
+</section>
+
+<div class="grid2">
+<section class="card" aria-label="通車大事記">
+<h2>通車大事記</h2>
+<ul class="eventList" id="eventList"></ul>
+</section>
+<section>
+<div class="card" id="stationInfo" aria-label="車站資訊">
+<h2>車站資訊</h2>
+<div id="stationBody" class="note">點按地圖上的任一車站，這裡會顯示它屬於哪些路線、最早通車年份。</div>
+</div>
+<div class="card" aria-label="成長曲線">
+<h2>車站數成長曲線</h2>
+<svg id="chart" viewBox="0 0 460 190" style="width:100%;height:auto" role="img" aria-label="車站數成長曲線"></svg>
+<p class="note">1996 年僅 12 站；2000 年前後木柵、淡水、中和、新店、板南陸續通車形成十字路網；2010 年代信義、松山線補齊市中心，2020 年環狀線第一階段通車。</p>
+</div>
+</section>
+</div>
+
+<section class="card" aria-label="路線一覽">
+<h2>路線一覽（依所選年份）</h2>
+<div style="overflow-x:auto"><table id="lineTable">
+<thead><tr><th>路線</th><th>首段通車</th><th class="num">已通車站數</th><th class="num">里程（約 km）</th><th>狀態</th></tr></thead>
+<tbody></tbody></table></div>
+</section>
+</main>
+<footer>
+<strong>免責聲明：</strong>本站為非官方、非營利之教育用途示意作品，與臺北大眾捷運股份有限公司、新北捷運公司、桃園捷運公司無關。地圖為示意圖，非官方比例尺；通車年份、站數與里程為約略值，可能與官方公告有出入，實際營運資訊請以各捷運公司官方網站為準。
+</footer>
+<script>
+"use strict";
+/* 車站示意座標（x 向東、y 向南，viewBox 860x680），非真實比例 */
+var ST={
+"動物園":[612,520],"木柵":[588,492],"萬芳社區":[566,468],"萬芳醫院":[548,444],"辛亥":[532,422],
+"麟光":[516,398],"六張犁":[502,374],"科技大樓":[492,344],"大安":[470,318],"忠孝復興":[472,282],
+"南京復興":[474,238],"中山國中":[476,206],"松山機場":[492,168],"大直":[522,140],"劍南路":[556,122],
+"西湖":[592,116],"港墘":[626,118],"文德":[656,128],"內湖":[684,142],"大湖公園":[712,158],
+"葫洲":[738,178],"東湖":[758,204],"南港軟體園區":[764,238],"南港展覽館":[748,276],
+"淡水":[118,44],"紅樹林":[150,66],"竹圍":[178,84],"關渡":[204,104],"忠義":[224,122],
+"復興崗":[242,138],"北投":[264,150],"新北投":[240,128],"奇岩":[282,166],"唭哩岸":[298,182],
+"石牌":[314,196],"明德":[328,212],"芝山":[342,228],"士林":[356,244],"劍潭":[368,262],
+"圓山":[380,282],"民權西路":[388,308],"雙連":[392,332],"中山":[396,354],"台北車站":[398,384],
+"台大醫院":[400,410],"中正紀念堂":[404,438],"東門":[436,436],"大安森林公園":[452,420],
+"信義安和":[496,348],"台北101/世貿":[536,366],"象山":[566,386],
+"松山":[600,250],"南京三民":[552,246],"台北小巨蛋":[514,242],"松江南京":[436,240],
+"行天宮":[424,214],"中山國小":[406,272],"大橋頭":[350,300],"台北橋":[318,306],"菜寮":[288,314],
+"三重":[260,324],"先嗇宮":[234,336],"頭前庄":[210,352],"新莊":[182,368],"輔大":[152,386],
+"丹鳳":[124,404],"迴龍":[98,424],"三重國小":[322,278],"三和國中":[296,258],"徐匯中學":[270,240],
+"三民高中":[246,224],"蘆洲":[224,206],"忠孝新生":[434,300],"古亭":[404,468],"頂溪":[368,494],
+"永安市場":[340,520],"景安":[314,546],"南勢角":[290,574],"台電大樓":[420,500],"公館":[436,530],
+"萬隆":[452,556],"景美":[468,580],"大坪林":[486,606],"七張":[506,628],"新店區公所":[528,644],
+"新店":[552,656],"小碧潭":[478,632],"北門":[368,374],"西門":[364,402],"小南門":[378,432],
+"龍山寺":[330,420],"江子翠":[296,434],"新埔":[264,448],"板橋":[232,464],"府中":[214,486],
+"亞東醫院":[192,508],"海山":[170,528],"土城":[148,548],"永寧":[126,568],"頂埔":[104,590],
+"善導寺":[424,382],"忠孝敦化":[508,284],"國父紀念館":[544,286],"市政府":[578,290],
+"永春":[612,294],"後山埤":[646,292],"昆陽":[680,288],"南港":[714,282],
+"十四張":[452,612],"秀朗橋":[416,592],"景平":[386,572],"中和":[330,520],"橋和":[282,496],
+"中原":[252,478],"板新":[206,442],"幸福":[196,330],"新北產業園區":[176,308],
+"三重機捷":[286,292],"泰山":[150,282],"長庚醫院":[104,262],"機場第一航廈":[52,300],"環北":[40,352],
+"淡金鄧公":[132,86],"淡水行政中心":[104,108],"濱海沙崙":[76,92],"崁頂":[52,64],
+"安坑":[430,640],"景文科大":[404,652],"雙城":[376,660]
+};
+/* 路線：segments 每段含通車年、約略里程、站名序列（首尾與既有站銜接） */
+var LINES=[
+{id:"BR",name:"文湖線",color:"#b57a2e",segments:[
+ {year:1996,km:10.5,label:"木柵線 動物園—中山國中",st:["動物園","木柵","萬芳社區","萬芳醫院","辛亥","麟光","六張犁","科技大樓","大安","忠孝復興","南京復興","中山國中"]},
+ {year:2009,km:14.8,label:"內湖線 中山國中—南港展覽館",st:["中山國中","松山機場","大直","劍南路","西湖","港墘","文德","內湖","大湖公園","葫洲","東湖","南港軟體園區","南港展覽館"]}]},
+{id:"R",name:"淡水信義線",color:"#e3002c",segments:[
+ {year:1997,km:21.2,label:"淡水線 淡水—中山",st:["淡水","紅樹林","竹圍","關渡","忠義","復興崗","北投","奇岩","唭哩岸","石牌","明德","芝山","士林","劍潭","圓山","民權西路","雙連","中山"]},
+ {year:1997,km:1.2,label:"新北投支線",st:["北投","新北投"]},
+ {year:1998,km:3.0,label:"中山—中正紀念堂",st:["中山","台北車站","台大醫院","中正紀念堂"]},
+ {year:2013,km:6.4,label:"信義線 中正紀念堂—象山",st:["中正紀念堂","東門","大安森林公園","大安","信義安和","台北101/世貿","象山"]}]},
+{id:"G",name:"松山新店線",color:"#008659",segments:[
+ {year:1998,km:1.6,label:"中正紀念堂—古亭",st:["中正紀念堂","古亭"]},
+ {year:1999,km:7.9,label:"新店線 古亭—新店",st:["古亭","台電大樓","公館","萬隆","景美","大坪林","七張","新店區公所","新店"]},
+ {year:2004,km:1.9,label:"小碧潭支線",st:["七張","小碧潭"]},
+ {year:2014,km:8.5,label:"松山線 西門—松山",st:["西門","北門","中山","松江南京","南京復興","台北小巨蛋","南京三民","松山"]}]},
+{id:"O",name:"中和新蘆線",color:"#f8b61c",segments:[
+ {year:1998,km:5.4,label:"中和線 南勢角—古亭",st:["南勢角","景安","永安市場","頂溪","古亭"]},
+ {year:2010,km:8.2,label:"蘆洲線 大橋頭—蘆洲",st:["大橋頭","三重國小","三和國中","徐匯中學","三民高中","蘆洲"]},
+ {year:2012,km:8.6,label:"新莊線 大橋頭—輔大",st:["大橋頭","台北橋","菜寮","三重","先嗇宮","頭前庄","新莊","輔大"]},
+ {year:2012,km:6.9,label:"東門—大橋頭",st:["古亭","東門","忠孝新生","松江南京","行天宮","中山國小","民權西路","大橋頭"]},
+ {year:2013,km:2.6,label:"輔大—迴龍",st:["輔大","丹鳳","迴龍"]}]},
+{id:"BL",name:"板南線",color:"#0070bd",segments:[
+ {year:1999,km:7.7,label:"龍山寺—市政府",st:["龍山寺","西門","台北車站","善導寺","忠孝新生","忠孝復興","忠孝敦化","國父紀念館","市政府"]},
+ {year:2000,km:4.0,label:"龍山寺—新埔",st:["龍山寺","江子翠","新埔"]},
+ {year:2006,km:7.0,label:"土城線 新埔—永寧",st:["新埔","板橋","府中","亞東醫院","海山","土城","永寧"]},
+ {year:2008,km:6.5,label:"市政府—南港",st:["市政府","永春","後山埤","昆陽","南港"]},
+ {year:2011,km:1.0,label:"南港—南港展覽館",st:["南港","南港展覽館"]},
+ {year:2015,km:2.0,label:"永寧—頂埔",st:["永寧","頂埔"]}]},
+{id:"Y",name:"環狀線",color:"#ffdb00",segments:[
+ {year:2020,km:15.4,label:"第一階段 大坪林—新北產業園區",st:["大坪林","十四張","秀朗橋","景平","景安","中和","橋和","中原","板橋","板新","頭前庄","幸福","新北產業園區"]}]},
+{id:"A",name:"機場捷運（桃捷）",color:"#8246af",segments:[
+ {year:2017,km:51.0,label:"台北車站—環北（示意簡化）",st:["台北車站","三重機捷","新北產業園區","泰山","長庚醫院","機場第一航廈","環北"]}]},
+{id:"V",name:"淡海輕軌（新北）",color:"#e85298",segments:[
+ {year:2018,km:7.3,label:"綠山線 紅樹林—崁頂（示意簡化）",st:["紅樹林","淡金鄧公","淡水行政中心","濱海沙崙","崁頂"]}]},
+{id:"K",name:"安坑輕軌（新北）",color:"#7ac74f",segments:[
+ {year:2023,km:7.5,label:"十四張—雙城（示意簡化）",st:["十四張","安坑","景文科大","雙城"]}]}
+];
+var FIRST_YEAR=1995,LAST_YEAR=2025;
+var state={year:LAST_YEAR,enabled:{},playing:false,timer:null,selected:null};
+LINES.forEach(function(l){state.enabled[l.id]=true;});
+
+function lineById(id){for(var i=0;i<LINES.length;i++)if(LINES[i].id===id)return LINES[i];return null;}
+function stationLines(name){var r=[];LINES.forEach(function(l){for(var i=0;i<l.segments.length;i++)if(l.segments[i].st.indexOf(name)>=0){r.push(l);break;}});return r;}
+function stationOpenYear(name){var y=null;LINES.forEach(function(l){l.segments.forEach(function(s){if(s.st.indexOf(name)>=0&&(y===null||s.year<y))y=s.year;});});return y;}
+function openedStations(year,enabled){
+  var set={};
+  LINES.forEach(function(l){if(enabled&&!enabled[l.id])return;
+    l.segments.forEach(function(s){if(s.year<=year)s.st.forEach(function(n){set[n]=true;});});});
+  return Object.keys(set);
+}
+function statsAt(year,enabled){
+  var stations=openedStations(year,enabled),km=0,lines=0;
+  LINES.forEach(function(l){if(enabled&&!enabled[l.id])return;var any=false;
+    l.segments.forEach(function(s){if(s.year<=year){km+=s.km;any=true;}});if(any)lines++;});
+  var transfer=0;
+  stations.forEach(function(n){
+    var c=0;stationLines(n).forEach(function(l){
+      if(enabled&&!enabled[l.id])return;
+      var open=l.segments.some(function(s){return s.year<=year&&s.st.indexOf(n)>=0;});
+      if(open)c++;});
+    if(c>=2)transfer++;});
+  return {year:year,stations:stations.length,km:Math.round(km*10)/10,lines:lines,transfer:transfer};
+}
+function eventsAt(year){
+  var ev=[];
+  LINES.forEach(function(l){l.segments.forEach(function(s){if(s.year===year)ev.push({line:l,label:s.label,km:s.km});});});
+  return ev;
+}
+function allEvents(){
+  var ev=[];
+  LINES.forEach(function(l){l.segments.forEach(function(s){ev.push({year:s.year,line:l,label:s.label,km:s.km});});});
+  return ev.sort(function(a,b){return a.year-b.year;});
+}
+function lineStatsAt(line,year){
+  var set={},km=0,first=null;
+  line.segments.forEach(function(s){
+    if(first===null||s.year<first)first=s.year;
+    if(s.year<=year){km+=s.km;s.st.forEach(function(n){set[n]=true;});}});
+  return {firstYear:first,stations:Object.keys(set).length,km:Math.round(km*10)/10,open:year>=first};
+}
+
+/* ---------- 繪圖 ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);
+  for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+var LABEL_DX={"台北車站":-6,"中山":-4,"西門":-4,"大安":8,"東門":8,"古亭":8,"板橋":6,"淡水":6,"象山":6,"松山":6,"蘆洲":6,"迴龍":6,"頂埔":6,"新店":6,"南港展覽館":-64,"機場第一航廈":-10,"環北":4,"崁頂":6,"雙城":6,"南勢角":6,"動物園":6,"新北產業園區":-70,"台北101/世貿":6,"忠孝復興":8,"南京復興":8,"民權西路":-52,"大橋頭":-44,"頭前庄":-46,"景安":-36,"大坪林":8,"十四張":-44};
+function renderMap(){
+  var svg=document.getElementById("map");if(!svg)return;
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  /* 淡水河示意 */
+  el("path",{d:"M60,20 C180,60 260,120 320,210 C350,260 340,330 300,400 C260,470 210,560 190,680",fill:"none",stroke:"#bcd9ea","stroke-width":16,"stroke-linecap":"round",opacity:.65},svg);
+  el("path",{d:"M320,210 C430,190 560,180 700,150",fill:"none",stroke:"#bcd9ea","stroke-width":12,"stroke-linecap":"round",opacity:.55},svg);
+  var t=el("text",{x:120,y:150,fill:"#7fa8c4","font-size":13,transform:"rotate(48 120 150)"},svg);t.textContent="淡水河（示意）";
+  var year=state.year;
+  LINES.forEach(function(l){
+    if(!state.enabled[l.id])return;
+    l.segments.forEach(function(s){
+      if(s.year>year)return;
+      var pts=s.st.map(function(n){return ST[n][0]+","+ST[n][1];}).join(" ");
+      el("polyline",{points:pts,fill:"none",stroke:"#ffffff","stroke-width":9,"stroke-linejoin":"round","stroke-linecap":"round",opacity:.85},svg);
+      el("polyline",{points:pts,fill:"none",stroke:l.color,"stroke-width":5.5,"stroke-linejoin":"round","stroke-linecap":"round",
+        "data-line":l.id,"data-year":s.year},svg);
+    });
+  });
+  var opened=openedStations(year,state.enabled);
+  var transferSet={};
+  opened.forEach(function(n){
+    var c=0;stationLines(n).forEach(function(l){if(state.enabled[l.id]&&
+      l.segments.some(function(s){return s.year<=year&&s.st.indexOf(n)>=0;}))c++;});
+    if(c>=2)transferSet[n]=true;});
+  opened.forEach(function(n){
+    var p=ST[n];if(!p)return;
+    var g=el("g",{"class":"station"+(transferSet[n]?" transfer":"")+(stationOpenYear(n)===year?" new":""),
+      "data-station":n,tabindex:"0",role:"button","aria-label":n},svg);
+    el("circle",{cx:p[0],cy:p[1],r:transferSet[n]?6.5:4.6},g);
+    var dx=(n in LABEL_DX)?LABEL_DX[n]:7;
+    var tx=el("text",{x:p[0]+dx,y:p[1]+4},g);tx.textContent=n.replace("機捷","");
+    (function(name){g.addEventListener("click",function(){selectStation(name);});})(n);
+  });
+}
+function renderChart(){
+  var svg=document.getElementById("chart");if(!svg)return;
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var W=460,H=190,padL=38,padB=24,padT=12;
+  var maxS=statsAt(LAST_YEAR).stations;
+  function X(y){return padL+(y-FIRST_YEAR)/(LAST_YEAR-FIRST_YEAR)*(W-padL-10);}
+  function Y(s){return H-padB-(s/maxS)*(H-padB-padT);}
+  [0,50,100,150].forEach(function(v){if(v>maxS)return;
+    el("line",{x1:padL,y1:Y(v),x2:W-10,y2:Y(v),stroke:"#e3eaf0"},svg);
+    var t=el("text",{x:padL-5,y:Y(v)+4,"text-anchor":"end","font-size":11,fill:"#5b6b7a"},svg);t.textContent=v;});
+  [1996,2005,2015,2025].forEach(function(y){
+    var t=el("text",{x:X(y),y:H-6,"text-anchor":"middle","font-size":11,fill:"#5b6b7a"},svg);t.textContent=y;});
+  var pts=[];
+  for(var y=FIRST_YEAR;y<=LAST_YEAR;y++)pts.push(X(y).toFixed(1)+","+Y(statsAt(y).stations).toFixed(1));
+  el("polyline",{points:pts.join(" "),fill:"none",stroke:"#0070bd","stroke-width":2.6},svg);
+  var cur=statsAt(state.year);
+  el("circle",{cx:X(state.year),cy:Y(cur.stations),r:5,fill:"#e3002c",stroke:"#fff","stroke-width":2,id:"chartDot"},svg);
+  var lab=el("text",{x:Math.min(X(state.year)+8,W-86),y:Math.max(Y(cur.stations)-8,14),"font-size":12.5,"font-weight":"700",fill:"#003a5d",id:"chartLabel"},svg);
+  lab.textContent=state.year+" 年・"+cur.stations+" 站";
+}
+function fmtDelta(v,suffix){return v>0?("▲ +"+v+suffix):"";}
+function render(){
+  var y=state.year,cur=statsAt(y,state.enabled),prev=statsAt(y-1,state.enabled);
+  document.getElementById("yearLabel").textContent=y;
+  document.getElementById("yearRange").value=y;
+  document.getElementById("yearNote").textContent=
+    y<1996?"捷運通車前":(y>=LAST_YEAR?"現況（約略）":"年底路網（約略）");
+  document.getElementById("stStations").textContent=cur.stations;
+  document.getElementById("stKm").textContent=cur.km.toFixed(1);
+  document.getElementById("stLines").textContent=cur.lines;
+  document.getElementById("stTransfer").textContent=cur.transfer;
+  document.getElementById("dStations").textContent=fmtDelta(cur.stations-prev.stations," 站");
+  document.getElementById("dKm").textContent=fmtDelta(Math.round((cur.km-prev.km)*10)/10," km");
+  document.getElementById("dLines").textContent=fmtDelta(cur.lines-prev.lines," 條");
+  document.getElementById("dTransfer").textContent=fmtDelta(cur.transfer-prev.transfer," 站");
+  var ev=eventsAt(y);
+  document.getElementById("yearEvents").innerHTML=ev.length?
+    "<strong>"+y+" 年通車：</strong>"+ev.map(function(e){return e.line.name+"（"+e.label+"）";}).join("；"):
+    (y<1996?"1996 年 3 月木柵線通車前，大台北尚無捷運。":y+" 年無新路段通車（依本示意資料）。");
+  renderMap();renderChart();renderTable();renderEventHighlight();
+}
+function renderTable(){
+  var tb=document.querySelector("#lineTable tbody");if(!tb)return;tb.innerHTML="";
+  LINES.forEach(function(l){
+    var s=lineStatsAt(l,state.year),tr=document.createElement("tr");
+    tr.innerHTML="<td><span class='sw' style='background:"+l.color+"'></span> "+l.name+"</td>"+
+      "<td>"+s.firstYear+"</td><td class='num'>"+(s.open?s.stations:0)+"</td>"+
+      "<td class='num'>"+(s.open?s.km.toFixed(1):"0.0")+"</td>"+
+      "<td>"+(!state.enabled[l.id]?"已隱藏":s.open?"營運中":"尚未通車")+"</td>";
+    tb.appendChild(tr);});
+}
+function renderEvents(){
+  var ul=document.getElementById("eventList");ul.innerHTML="";
+  allEvents().forEach(function(e){
+    var li=document.createElement("li");li.setAttribute("data-year",e.year);
+    li.innerHTML="<span class='y'>"+e.year+"</span><span class='d'><span class='sw' style='background:"+
+      e.line.color+"'></span> "+e.line.name+"<small>"+e.label+"・約 "+e.km.toFixed(1)+" km</small></span>";
+    li.addEventListener("click",function(){stopPlay();setYear(e.year);});
+    ul.appendChild(li);});
+}
+function renderEventHighlight(){
+  var items=document.querySelectorAll("#eventList li");
+  for(var i=0;i<items.length;i++)
+    items[i].classList.toggle("cur",+items[i].getAttribute("data-year")===state.year);
+}
+function renderLegend(){
+  var box=document.getElementById("legend");box.innerHTML="";
+  LINES.forEach(function(l){
+    var lab=document.createElement("label");lab.className="chip";lab.setAttribute("data-line-chip",l.id);
+    lab.innerHTML="<input type='checkbox' "+(state.enabled[l.id]?"checked":"")+
+      " data-line-toggle='"+l.id+"'><span class='sw' style='background:"+l.color+"'></span>"+l.name;
+    box.appendChild(lab);});
+  box.querySelectorAll("[data-line-toggle]").forEach(function(cb){
+    cb.addEventListener("change",function(){setLineEnabled(cb.getAttribute("data-line-toggle"),cb.checked);});});
+}
+function setLineEnabled(id,on){
+  state.enabled[id]=!!on;
+  var chip=document.querySelector("[data-line-chip='"+id+"']");
+  if(chip)chip.classList.toggle("off",!on);
+  render();
+}
+function selectStation(name){
+  state.selected=name;
+  var lines=stationLines(name),oy=stationOpenYear(name);
+  var body=document.getElementById("stationBody");
+  body.innerHTML="<div class='nm'>"+name.replace("機捷","（機場捷運）")+"</div>"+
+    lines.map(function(l){return "<span class='pill' style='background:"+l.color+"'>"+l.name+"</span>";}).join("")+
+    "<div class='note' style='margin-top:6px'>最早通車年份：<strong>"+oy+"</strong> 年"+
+    (lines.length>=2?"・轉乘站（"+lines.length+" 條路線）":"")+
+    (oy>state.year?"・<span style='color:#c00'>在所選年份尚未通車</span>":"")+"</div>";
+}
+function setYear(y){
+  state.year=Math.max(FIRST_YEAR,Math.min(LAST_YEAR,Math.round(y)));
+  render();return state.year;
+}
+function stopPlay(){
+  state.playing=false;
+  if(state.timer){clearInterval(state.timer);state.timer=null;}
+  var b=document.getElementById("btnPlay");if(b)b.textContent="▶ 播放演進";
+}
+function play(){
+  if(state.playing){stopPlay();return;}
+  if(state.year>=LAST_YEAR)setYear(FIRST_YEAR);
+  state.playing=true;
+  document.getElementById("btnPlay").textContent="⏸ 暫停";
+  state.timer=setInterval(function(){
+    if(state.year>=LAST_YEAR){stopPlay();return;}
+    setYear(state.year+1);
+    if(state.year>=LAST_YEAR)stopPlay();
+  },650);
+}
+document.getElementById("yearRange").addEventListener("input",function(e){stopPlay();setYear(+e.target.value);});
+document.getElementById("btnPlay").addEventListener("click",play);
+document.getElementById("btnReset").addEventListener("click",function(){stopPlay();setYear(LAST_YEAR);});
+renderLegend();renderEvents();render();
+
+window.__app={LINES:LINES,STATIONS:ST,FIRST_YEAR:FIRST_YEAR,LAST_YEAR:LAST_YEAR,
+  statsAt:statsAt,openedStations:openedStations,eventsAt:eventsAt,allEvents:allEvents,
+  lineStatsAt:lineStatsAt,stationLines:stationLines,stationOpenYear:stationOpenYear,
+  setYear:setYear,getYear:function(){return state.year;},
+  setLineEnabled:setLineEnabled,isLineEnabled:function(id){return !!state.enabled[id];},
+  selectStation:selectStation,play:play,stopPlay:stopPlay,
+  isPlaying:function(){return state.playing;}};
+</script>
+</body>
+</html>
